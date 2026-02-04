@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Live Code Execution with typeRun</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Live Code Execution with typeRun</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(typeR)</span></code></pre></div>
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p><code>typeRun()</code> is an enhanced version of <code>typeR()</code>
+that not only simulates typing animation but also <strong>executes your
+R code in real-time</strong>. This makes it perfect for:</p>
+<ul>
+<li>🎓 Live teaching and workshops</li>
+<li>🎤 Conference presentations</li>
+<li>📹 Recording tutorials</li>
+<li>🧪 Interactive demonstrations</li>
+</ul>
+</div>
+<div id="basic-usage" class="section level2">
+<h2>Basic Usage</h2>
+<div id="simple-script-execution" class="section level3">
+<h3>Simple Script Execution</h3>
+<p>The most basic usage is to run an R script with typing animation and
+live execution:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Create a simple script</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;# Data Analysis Demo</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="st">x &lt;- 1:10</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="st">mean(x)</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="st">sum(x)</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;demo.R&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># Type and execute it</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>)</span></code></pre></div>
+<p><strong>What you’ll see:</strong> - Code types out character by
+character - Each line executes as it’s typed - Results appear
+immediately after each command</p>
+</div>
+<div id="comparison-typer-vs-typerun" class="section level3">
+<h3>Comparison: typeR vs typeRun</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># typeR: Just displays, doesn&#39;t execute</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">typeR</span>(<span class="st">&quot;demo.R&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co"># Output: Shows the code typing out (no results)</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co"># typeRun: Types AND executes</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># Output: Shows code typing + execution results</span></span></code></pre></div>
+</div>
+</div>
+<div id="customizing-the-experience" class="section level2">
+<h2>Customizing the Experience</h2>
+<div id="control-typing-speed" class="section level3">
+<h3>Control Typing Speed</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Slower typing for dramatic effect</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>, <span class="at">delay =</span> <span class="fl">0.1</span>, <span class="at">jitter =</span> <span class="fl">0.02</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># Faster typing for quick demos</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>, <span class="at">delay =</span> <span class="fl">0.02</span>, <span class="at">jitter =</span> <span class="fl">0.005</span>)</span></code></pre></div>
+<p><strong>Parameters:</strong> - <code>delay</code>: Base time between
+characters (seconds) - <code>jitter</code>: Random variation for natural
+feel</p>
+</div>
+<div id="limit-output-length" class="section level3">
+<h3>Limit Output Length</h3>
+<p>For long outputs, control how much is displayed:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="st"># Long vector</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="st">long_vec &lt;- 1:1000</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="st">long_vec</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="st"># Large data frame</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="st">big_df &lt;- mtcars[rep(1:32, 10), ]</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="st">big_df</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;long_output.R&quot;</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co"># Show only first 5 elements/rows</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;long_output.R&quot;</span>, <span class="at">max_print =</span> <span class="dv">5</span>)</span></code></pre></div>
+</div>
+</div>
+<div id="working-with-models" class="section level2">
+<h2>Working with Models</h2>
+<div id="linear-models" class="section level3">
+<h3>Linear Models</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="st"># Linear regression</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="st">model &lt;- lm(mpg ~ hp + wt, data = mtcars)</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="st">summary(model)</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;model_demo.R&quot;</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;model_demo.R&quot;</span>)</span></code></pre></div>
+<p><strong>What happens:</strong> - <code>model &lt;- lm(...)</code>
+executes silently (no output) - <code>summary(model)</code> displays the
+full summary with coefficients, R-squared, etc.</p>
+</div>
+<div id="glm-and-other-models" class="section level3">
+<h3>GLM and Other Models</h3>
+<p><code>typeRun()</code> handles all model types intelligently:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="st"># Logistic regression</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="st">glm_model &lt;- glm(am ~ hp + wt, data = mtcars, family = binomial)</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="st">summary(glm_model)</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="st"># Poisson regression</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="st">pois_model &lt;- glm(carb ~ mpg, data = mtcars, family = poisson)</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="st">summary(pois_model)</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;glm_demo.R&quot;</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;glm_demo.R&quot;</span>)</span></code></pre></div>
+</div>
+</div>
+<div id="interactive-control" class="section level2">
+<h2>Interactive Control</h2>
+<div id="pause-and-resume" class="section level3">
+<h3>Pause and Resume</h3>
+<p>During execution, you have full control:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Press ESC</strong> (or Ctrl+C) to pause</li>
+<li>You’ll see: <code>Enter choice (1 resume or 2 stop):</code></li>
+<li><strong>Enter 1</strong> to continue from where you paused</li>
+<li><strong>Enter 2</strong> to stop completely</li>
+</ol>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;long_script.R&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co"># Press ESC while running</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co"># Enter 1 to resume</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co"># Or enter 2 to stop</span></span></code></pre></div>
+<p>This is perfect for: - Answering questions during presentations -
+Explaining specific code sections - Debugging during demonstrations</p>
+</div>
+</div>
+<div id="working-with-r-markdown-and-quarto" class="section level2">
+<h2>Working with R Markdown and Quarto</h2>
+<div id="r-markdown-files" class="section level3">
+<h3>R Markdown Files</h3>
+<p><code>typeRun()</code> intelligently handles <code>.Rmd</code>
+files:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Create an R Markdown example</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;report.Rmd&quot;</span>)</span></code></pre></div>
+<p><strong>Behavior:</strong> - ✅ Types and shows all text - ✅
+Executes only R code chunks - ✅ Skips YAML headers - ✅ Preserves
+narrative flow</p>
+</div>
+<div id="quarto-documents" class="section level3">
+<h3>Quarto Documents</h3>
+<p>Works identically with <code>.qmd</code> files:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;analysis.qmd&quot;</span>)</span></code></pre></div>
+</div>
+</div>
+<div id="advanced-features" class="section level2">
+<h2>Advanced Features</h2>
+<div id="custom-evaluation-environment" class="section level3">
+<h3>Custom Evaluation Environment</h3>
+<p>Run code in an isolated environment to keep your workspace clean:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Create custom environment</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>my_env <span class="ot">&lt;-</span> <span class="fu">new.env</span>()</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co"># Run in that environment</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>, <span class="at">envir =</span> my_env)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co"># Check what was created</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="fu">ls</span>(my_env)</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="fu">ls</span>()  <span class="co"># Your global environment is unchanged</span></span></code></pre></div>
+</div>
+<div id="suppressing-library-messages" class="section level3">
+<h3>Suppressing Library Messages</h3>
+<p>Package loading messages are automatically suppressed:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="st">library(ggplot2)  # No startup message shown</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="st">library(dplyr)    # Clean output</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="st"># But code works normally</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="st">mtcars %&gt;% head()</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;packages.R&quot;</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;packages.R&quot;</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co"># Shows only the actual results, not package messages</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="output-handling-details" class="section level2">
+<h2>Output Handling Details</h2>
+<div id="what-executes-silently" class="section level3">
+<h3>What Executes Silently</h3>
+<p>These don’t produce output (cleaner demos):</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="st"># Assignments - silent</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="st">x &lt;- 1:10</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="st">y &lt;- mean(x)</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="st"># Plots - execute but don&#39;t clutter console</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="st">plot(x, y)</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="st">hist(x)</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="st"># Package loading - no startup messages</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="st">library(stats)</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;silent.R&quot;</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;silent.R&quot;</span>)</span></code></pre></div>
+</div>
+<div id="what-shows-output" class="section level3">
+<h3>What Shows Output</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="st"># Direct values</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="st">1:10          # Shows the vector</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="st"># Function calls</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="st">mean(1:10)    # Shows: [1] 5.5</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="st"># Print statements</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="st">print(&#39;Hello&#39;) # Shows: [1] &#39;Hello&#39;</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="st"># Model summaries</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="st">summary(lm(mpg ~ hp, data = mtcars))  # Shows full summary</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;visible.R&quot;</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;visible.R&quot;</span>)</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="practical-examples" class="section level2">
+<h2>Practical Examples</h2>
+<div id="teaching-linear-regression" class="section level3">
+<h3>Teaching Linear Regression</h3>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="st"># Load data</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="st">data(mtcars)</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="st">head(mtcars, 3)</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="st"># Visualize relationship</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="st">plot(mtcars$hp, mtcars$mpg,</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="st">     xlab = &#39;Horsepower&#39;,</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="st">     ylab = &#39;Miles per Gallon&#39;,</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="st">     main = &#39;MPG vs Horsepower&#39;)</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="st"># Fit model</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="st">model &lt;- lm(mpg ~ hp, data = mtcars)</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="st">summary(model)</span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="st"># Add regression line</span></span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="st">abline(model, col = &#39;red&#39;, lwd = 2)</span></span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a></span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a><span class="st"># Predictions</span></span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a><span class="st">new_data &lt;- data.frame(hp = c(100, 150, 200))</span></span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a><span class="st">predict(model, new_data)</span></span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;teaching_demo.R&quot;</span>)</span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a></span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;teaching_demo.R&quot;</span>, <span class="at">delay =</span> <span class="fl">0.08</span>)</span></code></pre></div>
+</div>
+<div id="data-analysis-workflow" class="section level3">
+<h3>Data Analysis Workflow</h3>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="st"># 1. Load and explore</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="st">data &lt;- iris</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="st">str(data)</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="st"># 2. Summary statistics</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="st">summary(data)</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="st"># 3. Visualization</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="st">boxplot(Sepal.Length ~ Species, data = data,</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="st">        main = &#39;Sepal Length by Species&#39;,</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="st">        col = c(&#39;lightblue&#39;, &#39;lightgreen&#39;, &#39;pink&#39;))</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="st"># 4. Statistical test</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="st">aov_result &lt;- aov(Sepal.Length ~ Species, data = data)</span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="st">summary(aov_result)</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a></span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a><span class="st"># 5. Post-hoc test</span></span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a><span class="st">TukeyHSD(aov_result)</span></span>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;analysis_demo.R&quot;</span>)</span>
+<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;analysis_demo.R&quot;</span>, <span class="at">delay =</span> <span class="fl">0.06</span>, <span class="at">max_print =</span> <span class="dv">8</span>)</span></code></pre></div>
+</div>
+<div id="glm-demonstration" class="section level3">
+<h3>GLM Demonstration</h3>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="st"># Binary outcome: Manual transmission (am)</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="st"># Predictors: HP and weight</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="st"># Fit logistic regression</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="st">logit_model &lt;- glm(am ~ hp + wt, </span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="st">                   data = mtcars, </span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="st">                   family = binomial(link = &#39;logit&#39;))</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="st"># Model summary</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="st">summary(logit_model)</span></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="st"># Odds ratios</span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="st">exp(coef(logit_model))</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="st"># Predicted probabilities</span></span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="st">mtcars$pred_prob &lt;- predict(logit_model, type = &#39;response&#39;)</span></span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="st">head(mtcars[, c(&#39;am&#39;, &#39;hp&#39;, &#39;wt&#39;, &#39;pred_prob&#39;)])</span></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="st">&quot;</span>, <span class="at">file =</span> <span class="st">&quot;glm_example.R&quot;</span>)</span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a></span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;glm_example.R&quot;</span>, <span class="at">max_print =</span> <span class="dv">6</span>)</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="tips-and-best-practices" class="section level2">
+<h2>Tips and Best Practices</h2>
+<div id="prepare-your-script" class="section level3">
+<h3>1. Prepare Your Script</h3>
+<p>Before presenting:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># Test your script normally first</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;demo.R&quot;</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co"># Then test with typeRun</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>)</span></code></pre></div>
+</div>
+<div id="timing-considerations" class="section level3">
+<h3>2. Timing Considerations</h3>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="co"># For 5-minute demos: ~0.05 delay</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>, <span class="at">delay =</span> <span class="fl">0.05</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co"># For dramatic reveals: ~0.1 delay</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>, <span class="at">delay =</span> <span class="fl">0.1</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co"># For quick reviews: ~0.02 delay</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>, <span class="at">delay =</span> <span class="fl">0.02</span>)</span></code></pre></div>
+</div>
+<div id="output-management" class="section level3">
+<h3>3. Output Management</h3>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># Lots of output? Limit it</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>, <span class="at">max_print =</span> <span class="dv">5</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co"># Models in script? They&#39;ll show nicely</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co"># Plots in script? They&#39;ll render silently</span></span></code></pre></div>
+</div>
+<div id="keep-scripts-focused" class="section level3">
+<h3>4. Keep Scripts Focused</h3>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="co"># Good: One concept per script</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;01_data_loading.R&quot;</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;02_visualization.R&quot;</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;03_modeling.R&quot;</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="co"># Less good: One giant script</span></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;everything.R&quot;</span>)  <span class="co"># Too long, hard to control</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="troubleshooting" class="section level2">
+<h2>Troubleshooting</h2>
+<div id="script-not-found" class="section level3">
+<h3>Script Not Found</h3>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># Error: The file does not exist</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;missing.R&quot;</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co"># Solution: Check file path</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="fu">file.exists</span>(<span class="st">&quot;demo.R&quot;</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="fu">list.files</span>(<span class="at">pattern =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">.R$&quot;</span>)</span></code></pre></div>
+</div>
+<div id="unexpected-output" class="section level3">
+<h3>Unexpected Output</h3>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="co"># If output looks wrong, test the script normally first</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;demo.R&quot;</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="co"># Then try with typeRun</span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="fu">typeRun</span>(<span class="st">&quot;demo.R&quot;</span>)</span></code></pre></div>
+</div>
+<div id="want-to-stop-mid-execution" class="section level3">
+<h3>Want to Stop Mid-Execution</h3>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="co"># Press ESC, then enter 2</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="co"># Or press Ctrl+C (on some systems)</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="comparison-table" class="section level2">
+<h2>Comparison Table</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th><code>typeR()</code></th>
+<th><code>typeRun()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Typing animation</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>Code execution</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr class="odd">
+<td>Shows output</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>Interactive pause/resume</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr class="odd">
+<td>Output truncation</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>Custom environment</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr class="odd">
+<td>Model summary handling</td>
+<td>N/A</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>Library message suppression</td>
+<td>N/A</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+<div id="see-also" class="section level2">
+<h2>See Also</h2>
+<ul>
+<li><code>?typeR</code> - Basic typing animation without execution</li>
+<li><code>?typeRun</code> - Full function documentation</li>
+<li><a href="https://Fgazzelloni.github.io/typeR/">Package
+website</a></li>
+</ul>
+<hr />
+</div>
+<div id="cleanup" class="section level2">
+<h2>Cleanup</h2>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
