@@ -47,9 +47,14 @@ typeRun("demo.R")
 ```
 
 **What you'll see:**
+
 - Code types out character by character
 - Each line executes as it's typed
 - Results appear immediately after each command
+
+<center>
+![typeR::typeRun demo](images/typeRun_demo.gif){width="600px" height="400px"}
+</center>
 
 ### Comparison: typeR vs typeRun
 
@@ -77,6 +82,7 @@ typeRun("demo.R", delay = 0.02, jitter = 0.005)
 ```
 
 **Parameters:**
+
 - `delay`: Base time between characters (seconds)
 - `jitter`: Random variation for natural feel
 
@@ -115,6 +121,7 @@ typeRun("model_demo.R")
 ```
 
 **What happens:**
+
 - `model <- lm(...)` executes silently (no output)
 - `summary(model)` displays the full summary with coefficients, R-squared, etc.
 
@@ -136,6 +143,39 @@ summary(pois_model)
 typeRun("glm_demo.R")
 ```
 
+### Statistical Tests 
+
+The `typeRun()` function properly displays statistical test results using their formatted print methods:
+
+```{r statistical-tests, eval=FALSE}
+library(typeR)
+
+# Create a test script
+cat('x <- rnorm(50, mean = 20, sd = 3)
+tt <- t.test(x, alternative = "two.sided", conf.level = 0.95)
+tt
+', file = "test_ttest.R")
+
+# Run it
+typeRun("test_ttest.R", delay = 0.01)
+```
+
+This will display the t-test results in their proper formatted output:
+
+```
+	One Sample t-test
+
+data:  x
+t = 45.185, df = 49, p-value < 2.2e-16
+alternative hypothesis: true mean is not equal to 0
+95 percent confidence interval:
+ 18.68753 20.42711
+sample estimates:
+mean of x 
+ 19.55732
+```
+
+The same applies to other statistical objects like `anova()`, `aov()`, `lm()`, etc.
 
 ## Interactive Control
 
@@ -156,11 +196,10 @@ typeRun("long_script.R")
 ```
 
 This is perfect for:
+
 - Answering questions during presentations
 - Explaining specific code sections
 - Debugging during demonstrations
-
-
 
 ## Working with R Markdown and Quarto
 
@@ -174,6 +213,7 @@ typeRun("report.Rmd")
 ```
 
 **Behavior:**
+
 - ✅ Types and shows all text
 - ✅ Executes only R code chunks
 - ✅ Skips YAML headers
@@ -186,8 +226,6 @@ Works identically with `.qmd` files:
 ```{r qmd, eval=FALSE}
 typeRun("analysis.qmd")
 ```
-
-
 
 ## Advanced Features
 
@@ -362,6 +400,7 @@ typeRun("glm_example.R", max_print = 6)
 ### 1. Prepare Your Script
 
 Before presenting:
+
 ```r
 # Test your script normally first
 source("demo.R")
@@ -461,8 +500,6 @@ typeRun("demo.R")
 - [Package website](https://Fgazzelloni.github.io/typeR/)
 
 ---
-
-## Cleanup
 
 ```{r cleanup, include=FALSE}
 # Remove demo files created in this vignette

@@ -71,6 +71,18 @@ knitr::opts_chunk$set(
 # 
 # typeRun("glm_demo.R")
 
+## ----statistical-tests, eval=FALSE--------------------------------------------
+# library(typeR)
+# 
+# # Create a test script
+# cat('x <- rnorm(50, mean = 20, sd = 3)
+# tt <- t.test(x, alternative = "two.sided", conf.level = 0.95)
+# tt
+# ', file = "test_ttest.R")
+# 
+# # Run it
+# typeRun("test_ttest.R", delay = 0.01)
+
 ## ----interactive, eval=FALSE--------------------------------------------------
 # typeRun("long_script.R")
 # # Press ESC while running

@@ -1,6 +1,6 @@
 Package: typeR
 Title: Simulate Typing Script
-Version: 0.2.0
+Version: 0.2.1
 Authors@R: 
     person("Federica", "Gazzelloni", , "fede.gazzelloni@gmail.com", role = c("aut", "cre"))
 Description: Simulates typing of R script files for presentations and demonstrations.
@@ -18,8 +18,8 @@ Config/testthat/edition: 3
 Imports: stats, utils
 Language: en-US
 NeedsCompilation: no
-Packaged: 2026-02-01 11:47:21 UTC; federicagazzelloni
+Packaged: 2026-02-08 19:18:42 UTC; federicagazzelloni
 Author: Federica Gazzelloni [aut, cre]
 Maintainer: Federica Gazzelloni <fede.gazzelloni@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-02-04 17:30:02 UTC
+Date/Publication: 2026-02-11 11:20:02 UTC
